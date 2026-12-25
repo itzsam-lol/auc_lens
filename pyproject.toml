@@ -1,0 +1,9 @@
+[project]
+name = "auctionlens"
+version = "1.0.0"
+requires-python = ">=3.12,<3.13"
+description = "Read-only arithmetic on historical auction forecasts"
+dependencies = ["numpy==2.3.5"]
+
+[tool.ruff]
+line-length = 104

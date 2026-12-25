@@ -1,0 +1,11 @@
+* text=auto eol=lf
+results/frozen.json -text
+results/verified.json -text
+demo/records.js -text
+*.png binary
+*.pdf binary
+# Preserve exported vectors, source bibliography and original notices byte for byte.
+figures/*.svg binary linguist-generated
+paper/references.bib -text whitespace=cr-at-eol
+requirements.txt -text whitespace=cr-at-eol
+docs/DEJAVU-NOTICE.txt -text -whitespace
