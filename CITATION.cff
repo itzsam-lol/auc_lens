@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Restricted draft for internal reference. No public release or license has been approved."
+title: "AuctionLens"
+type: software
+authors:
+  - family-names: "Satyam"
+    affiliation: "IIIT Delhi (undergraduate student)"
+    orcid: "https://orcid.org/0009-0004-4487-3564"
+version: "1.0.0"
+abstract: "Offline reporting and historical exploration of proxy failure at U.S. Treasury auctions under simulated delayed investor disclosures."
+keywords:
+  - Treasury auctions
+  - probabilistic forecasting
+  - delayed labels
+  - sample selection
