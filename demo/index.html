@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>AuctionLens · Treasury auction research</title>
+<link rel="stylesheet" href="screen.css">
+</head>
+<body>
+<header><div class="head">
+<div class="logo"><svg viewBox="0 0 36 36" width="35" aria-hidden="true"><circle cx="15" cy="15" r="12" stroke="#62dad2" fill="none" stroke-width="3"/><path d="M24 24L34 34M10 20V14M15 20V8M20 20V11" stroke="white" stroke-width="3"/></svg>AuctionLens</div>
+<nav><button data-page="explorer" class="active">Explorer</button><button data-page="evidence">Findings</button><button data-page="methods">Method</button></nav>
+<span class="archive">2022–25 &nbsp; / &nbsp; OFFLINE</span></div></header>
+<main>
+<section id="explorer">
+<div class="intro"><div><div class="eyebrow">US TREASURY &nbsp; / &nbsp; NOMINAL COUPONS</div>
+<h1>Historical auction explorer</h1><p>Would you trust the indirect bid? Inspect the warning before revealing the allocation.</p></div>
+<button id="example" data-auction="2022-11-21" data-term="2" data-issue="2022-11-30" class="ghost">Study the selected case &nbsp; ↗</button></div>
+<div class="filters">
+<label>Year<select id="year"><option value="">All years</option></select></label>
+<label>Original term<select id="term"><option value="">All terms</option></select></label>
+<label class="picker">Auction<select id="pick"></select></label>
+<div class="pager"><button id="prev" aria-label="Previous auction">‹</button><span id="position"></span><button id="next" aria-label="Next auction">›</button></div>
+</div>
+<article>
+<div class="ticket">
+<div><span class="mono">AUCTION RESULT</span><h2 id="event"></h2><p id="sub"></p></div>
+<div class="badge" id="flag"></div></div>
+<div class="grid">
+<div class="left">
+<h3>Competitive awards</h3>
+<div id="bar" class="bar" aria-label="Shares of competitive awards"></div><div class="key" id="key"></div>
+<div class="inputs"><span>Indirect / public awards <b id="x"></b></span><span>Nondealer / competitive <b id="n"></b></span></div>
+<h3>Foreign allotment estimates</h3>
+<div class="est"><div>Rolling OLS <small>36 pairs</small><strong id="ols"></strong></div><div>Trailing median <small>12 labels</small><strong id="med"></strong></div></div>
+<p class="note">Adjusted foreign share of the public sale. Percentage points measure the difference between shares.</p>
+</div>
+<div class="right">
+<h3>Risk of a large proxy error</h3>
+<p>Probability that the raw OLS estimate misses by more than 5 percentage points.</p>
+<div id="risks"></div>
+<div class="explain"><span class="dash"></span><span id="threshold"></span></div>
+</div>
+</div>
+<div class="time"><h3>Information timeline</h3><ol id="clock"></ol></div>
+<div class="reveal"><div><b id="label">Disclosure withheld</b><p id="hint">The outcome and accounting screen are hidden.</p></div><button id="reveal" aria-expanded="false" aria-controls="outcome">Reveal disclosure →</button></div>
+<div id="outcome" hidden aria-live="polite"></div>
+</article>
+</section>
+<section id="evidence" hidden>
+<div class="intro"><div><div class="eyebrow">HISTORICAL EVIDENCE &nbsp; / &nbsp; 2022–25</div><h1>Did the extra share help?</h1><p>No demonstrated improvement on the approved auctions. The three-month interval includes zero.</p></div></div>
+<article class="read">
+<div id="counts"></div>
+<div class="double"><div><h3>Probability accuracy</h3><div id="scores"></div></div><div><h3>Paired gain</h3><div id="interval"></div></div></div>
+<div class="double"><div><h3>Calibration of Q1</h3><p>Average projected risk and observed failures by bin. The two observations in the highest occupied bin offer little information.</p><div id="cal"></div></div>
+<div><h3>Retained proxy error</h3><p>Ex-post ranking at matched target coverage. These rankings would require future scores.</p>
+<label>Target coverage<select id="target"></select></label><div id="retained"></div></div></div>
+<div class="post"><div class="eyebrow">POST-TEST DIAGNOSTIC</div><h3>Which alerts could be evaluated?</h3><p id="selection"></p></div>
+<button id="case" class="ghost">Inspect the largest approved Q1 loss ↗</button></article>
+</section>
+<section id="methods" hidden>
+<div class="intro"><div><div class="eyebrow">AUCTIONLENS &nbsp; / &nbsp; RESEARCH DESIGN</div><h1>How to read a warning</h1></div></div>
+<article class="read story">
+<h3>The two classifications</h3><p>A bidder's submission route and an investor's category answer different questions. An indirect bid can come from a domestic customer. The later adjusted foreign share removes noncompetitive foreign monetary authority awards from the foreign category and divides by public awards excluding the Fed's own addition. These reports cannot establish ultimate ownership.</p>
+<h3>Two histories</h3><p>Rolling ordinary least squares estimates that share from the indirect share of public awards. It uses 36 earlier released and reconciled observations of the same original term. The historical median uses twelve. Warnings are issued for every auction. Training and scoring use approved outcomes only. Approval is unknown when the warning is issued. We use each current result and earlier days only. The main scenario adds 60 calendar days to issue. These dates are simulated.</p>
+<h3>One incremental test</h3><p>Q0 uses the indirect share, competitive fraction, proxy estimate, unusualness, term, reopening status, recent errors, bid-to-cover and yield spread. Q1 adds only the direct plus indirect fraction of competitive awards. This equals one minus dealer share. Both are regularized logistic models. The shrunk term rate uses 20 pooled pseudo-observations. The single primary gain averages Q0 minus Q1 Brier loss. Positive favors Q1.</p>
+<h3>What can go wrong?</h3><p>The original holdout is consumed. The reported estimates come from archived results and the Treasury coupon investor-class workbook dated December 7, 2026. They cannot authenticate first vintages. The provisional $500,000 gross screen excludes many short maturities. Neither statistical equivalence nor a causal dealer effect follows. The case shortcut opens the saved example with the largest approved Q1 loss. A fixed retrospective illustration has no claim to be representative.</p>
+<h3>Data and use</h3><p>Derived records omit security identifiers. The underlying sources are the Bureau of the Fiscal Service auction results and Treasury investor-class allotments. The locally bundled data are inspectable. Hiding the disclosure is a presentation feature. No network requests, accounts or trading recommendations.</p>
+</article></section>
+<footer><span>AuctionLens &nbsp; v1.0.0</span><span>Historical reconstruction · Simulated disclosures · Research use</span></footer>
+</main>
+<script src="records.js"></script><script src="terminal.js"></script>
+</body></html>
