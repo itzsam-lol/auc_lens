@@ -1,0 +1,305 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.06in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,natbib,microtype,xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xurl}
+\definecolor{link}{HTML}{17466B}
+\usepackage[colorlinks=true,allcolors=link,pdfauthor={Satyam},pdftitle={When Does the Indirect Bid Mislead? Predicting Proxy Failure in U.S. Treasury Auctions Under Delayed Investor Disclosures},pdfsubject={AuctionLens v1.0.0, revised draft, December 2026},pdfkeywords={Treasury auctions, delayed labels, forecast risk, sample selection}]{hyperref}
+\usepackage{placeins,float}
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1.8pt}
+\setlength{\bibsep}{4pt}
+\setlength{\textfloatsep}{14pt plus 3pt minus 2pt}
+\renewcommand{\arraystretch}{1.13}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.76}
+\renewcommand{\textfraction}{.11}
+\renewcommand{\floatpagefraction}{.67}
+\linespread{1.08}
+\raggedbottom
+\emergencystretch=2em
+\title{\Large\bfseries When Does the Indirect Bid Mislead?\\[3pt]Predicting Proxy Failure in U.S. Treasury Auctions\\ Under Delayed Investor Disclosures}
+\author{Satyam\\[-1pt]\small Undergraduate student, IIIT Delhi\\[-1pt]
+\small\href{https://orcid.org/0009-0004-4487-3564}{ORCID 0009-0004-4487-3564}}
+\date{\small AuctionLens v1.0.0 \quad Revised draft \quad December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An indirect award at a Treasury auction can reflect a domestic customer's bid. Can the division of other awards between dealers and direct bidders warn when an indirect-based estimate of foreign participation will miss by more than five percentage points? We reconstruct 288 forecasts for nominal coupon auctions in 2022--2025 with simulated disclosure delays. A provisional \$500,000 gross reconciliation tolerance leaves 193 approved pairs (67.0\%), including 63 large errors. Adding a linear nondealer share increases Brier loss from 0.217385 to 0.218677. The paired gain is $-0.001292$ (primary 95\% block interval $[-0.003975, +0.001011]$). Six-month blocks favor the controls. A shrunk maturity rate has the lowest observed loss, 0.213525. A post-test check finds that 32 of 66 alerts lack approved outcomes. We find no demonstrated incremental benefit on the reconciled sample. The direction of a small effect and the reliability of alerts outside that sample remain unresolved.
+\end{abstract}
+\noindent\small\textbf{Keywords}\quad Treasury auctions, delayed labels, forecast risk, sample selection\\
+\textbf{JEL}\quad C52, C53, D44, H63
+\normalsize
+
+\section{Introduction}
+A Treasury auction result discloses how securities were awarded across bidding channels. An analyst writing immediately afterward may want to describe foreign demand. A large indirect award makes an attractive headline because the number is already available. Yet a domestic investment fund submitting through an intermediary also contributes to that number. The subsequent investor-class report answers a different question. The analyst must decide whether an estimate is reliable enough to report before that breakdown arrives.
+
+Choosing an estimator and monitoring an existing one are separate decisions. On approved auctions, the median of the last twelve eligible same-maturity outcomes had a mean absolute error (MAE) of 3.474 percentage points, against 4.223 for the indirect-bid regression. Even so, an analyst maintaining a historical series or checking market commentary may still need to know when to distrust the regression.
+
+We ask one primary question. Conditional on the indirect award share, the proxy estimate, recent errors, the unusualness of the current share and auction controls, does the nondealer fraction of competitive awards improve the predicted probability of a large absolute miss? The comparison adds a single linear term to a regularized logistic model. Its appeal is that all three competitive channels appear in the result. Its weakness is that their economic interpretation can change with intermediation. Another coefficient can introduce noise even when the underlying split contains information.
+
+\subsection{Contribution and scope}
+First, we link two sequential histories. Each error used for learning comes from an estimate stored before its later allocation was graded. Simulated delays govern which errors can enter subsequent warnings. Second, we compare paired probability losses against both a pooled frequency and a maturity-specific rate that borrows information across maturities. Third, we account separately for issuance, outcome approval and the evaluation of alerts. The accompanying reporting code makes these denominators and the temporal resampling calculation inspectable without estimating another model.
+
+These choices yield an adverse result for the extra term. The primary interval includes zero, while its six-month sensitivity lies just below zero. The simple maturity benchmark outperforms both fitted warnings in observed Brier loss. A further complication emerges when the alert population is connected to the reconciliation screen. Alerts fail that screen more often than non-alerts. The paper therefore concerns performance conditional on the availability of acceptable outcomes.
+
+\section{Institutional background and prior evidence}
+\subsection{Why the two reports differ}
+The auction result groups competitive awards by submission route. Primary dealers bid for their own accounts, direct bidders submit for their own accounts outside that group, and indirect bids represent customers of submitting institutions. The investor-class report groups awards by type of buyer. Its foreign and international category includes private and official accounts \citep{classes,odm}. The two classifications are margins of an unobserved cross-tabulation. A large indirect share cannot identify the foreign component of those bids. A foreign investor may also participate through another route.
+
+\citet[Tables 5 and 6]{flem} provides the closest measurement precedent. The foreign-allotment regressions use May 2003 through December 2005 and adjust for noncompetitive foreign monetary authority awards. Table 6 reports indirect-share slopes of 0.39 and 0.65 for five- and ten-year notes, with adjusted $R^2$ values of 0.29 and 0.75. The difference illustrates why a single conversion factor across maturities is hard to defend. We adapt the regression to rolling windows in a later sample. We do not reproduce that study's historical fit.
+
+Treasury's own comparison documents instability in the relationship \citep[slides 3--6]{odm}. Changes in dealer shares have competing explanations, including the June 2009 reporting change and variation in risk appetite \citep{dealer}. Structural work on U.S. bills and notes distinguishes bidding strategy from willingness to pay \citep{bid}. Evidence from auction bids and yields also addresses the elasticity of demand for sovereign debt \citep{elastic}. Neither the elasticity nor a bidder's valuation can be recovered from the probability of a proxy error.
+
+A particularly close contemporary comparison is \citet{repo}. Their working paper relates pre-auction balance sheet and funding conditions to bidder allocations and auction performance measures. Variation in the indirect and dealer shares could reflect changes in intermediation even when an analyst is interested only in foreign participation. This offers a competing explanation for movement in the covariates. Our comparison conditions on public result fields and asks whether the added share improves a warning about a later measurement. It does not test a balance sheet mechanism.
+
+\subsection{Error prediction, abstention and data quality}
+Delayed evaluation of data streams distinguishes the time of prediction from the time at which the target can train a model \citep{delay}. Predicting the loss of another model has precedents in active learning \citep{loss}. Selective classification studies the trade-off between error and coverage \citep{select}. Most closely, \citet{meta} use learned error percentiles to decide which time-series forecasts to withhold. Here the underlying quantity has already been allocated, the error boundary is absolute and the analyst cannot accelerate disclosure by issuing an alert. The warning and the point estimate are different objects.
+
+Proper scoring rewards reliable probabilities \citep{proper}. Calibration asks whether event frequencies agree with stated probabilities \citep{cal}, while paired forecast comparisons account for shared outcomes and temporal dependence \citep{compare}. We use calendar resampling of paired losses. We make no algorithmic priority claim for these ingredients.
+
+An outcome-quality filter can change the population described by a regression. Selection theory motivates care about such conditioning \citep{selbias}. In finance, missing delisting returns provide a concrete example of how coverage can matter \citep{delist}. That example supplies no evidence about the cause of an auction discrepancy. We lack an exclusion restriction or other independent source of truth that would justify correcting a selected label. We instead describe which observations survive and keep provisional values separate.
+
+\clearpage
+\section{Data and measurement}\label{sec:data}
+\subsection{Unit of observation and accounting}
+An event is a security identifier, auction date and actual issue date. Reopenings can repeat the identifier. We join the investor table by identifier and issue date, verify maturity and security family, and check the earlier original issue for each reopening. The data come from the archived Fiscal Data auction results and the Treasury coupon investor-class workbook \citep{fiscal,allot}. Each amount below is accepted par in U.S. dollars. Workbook amounts reported in billions are converted to dollars before reconciliation.
+
+Let $T$ be total accepted awards, $S$ the Federal Reserve's System Open Market Account (SOMA) addition and $P$ the public accepted subtotal. Within competitive awards $C$, write $D$ for primary dealers, $A$ for direct bidders and $I$ for indirect bidders. Let $F$ be the separately reported noncompetitive award to Foreign and International Monetary Authorities (FIMA) and $N$ the other noncompetitive awards. The verified identities are
+\begin{equation}\label{eq:amounts}
+ C=D+A+I,\qquad P=T-S=C+N+F,\qquad 0<C\leq P.
+\end{equation}
+The later foreign and international allotment $G$ includes the FIMA component under Treasury's classification \citep[slide 3]{odm}. The early input $x$ and adjusted target $y$, in percentage points of public awards, are
+\begin{equation}\label{eq:shares}
+ x=100\,I/P,\qquad y=100\,(G-F)/P .
+\end{equation}
+Subtracting all noncompetitive awards would remove unrelated amounts. Including SOMA in the denominator would change the economic question. Neither share identifies residence by individual order, country or ultimate beneficial ownership.
+
+The additional variable $n$ is a fraction, as is the secondary route variable $r$,
+\begin{equation}\label{eq:split}
+ n=(A+I)/C=1-D/C,\qquad r=I/(A+I),\qquad I/C=(x/100)/(C/P).
+\end{equation}
+Where $r$ exists, $nr=I/C$. Holding $x$ and $C/P$ fixed, a higher $n$ implies a larger direct share and a smaller dealer share. These two control inputs determine $I/C$ algebraically. A logit linear in the inputs does not explicitly receive their ratio and in general cannot express that ratio as a linear combination. Equation~\eqref{eq:split} thus motivates a restricted incremental test. It cannot isolate a causal dealer effect.
+
+\subsection{Construction and attrition}
+We use nominal fixed-rate notes and bonds with original terms of two, three, five, seven, ten or thirty years. The historical file contains 1,153 events from 2010 through 2025. The 2022--2025 result capture had 1,696 entries. Removing 1,360 outside the instrument definition and 48 of other terms leaves 288 results, with 222 original issues and 66 reopenings. Two auctions marketed as five-year notes in January 2022 and February 2025 reopened seven-year originals. This explains the unequal issued counts for those two terms. Each selected result linked uniquely to a disclosure. We did not establish reverse coverage of every row of the source workbook.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.96\linewidth]{../figures/03-sample.pdf}
+\caption{Auction counts by stage. The right-hand column separates approved forecasts from their subset of large errors.}\label{fig:sample}
+\end{figure}
+
+Approval requires a complete class sum equal to workbook gross, exact SOMA agreement, $0\leq y\leq100$ and the dollar screen below.
+\[
+  \lvert\mbox{workbook gross}-T\rvert \leq \$500{,}000,
+  \qquad T=\mbox{auction total accepted}.
+\]
+Exact gross matches alone could not support a full estimation window in development. We kept the provisional tolerance of half a display increment so that training and scoring would use the same rule. We have no measurement-error justification for this cutoff or evidence that it bounds error in $G$. All 95 exclusions arose solely from that gross criterion. An approval therefore means that accounting checks passed. It does not certify the underlying allocation. Figure~\ref{fig:sample} separates forecasts issued from observations scored.
+
+\section{Information and temporal design}
+\subsection{A reconstruction with two clocks}
+For each New York auction day we admit the event's own archived result and otherwise use information through the preceding day. No closing yield on the auction day enters. Coupon investor-class reporting normally occurs twice a month \citep{timing}. The schedule establishes neither the exact first release of each row nor the value first reported. We use the captured December 7, 2026 workbook as the scoring vintage. The main simulation assigns disclosure to issue date plus 60 calendar days. That delay is a scenario, not an estimate of normal publication latency.
+
+Write $t_i$ and $s_i$ for auction and simulated release dates and $a_i$ for later approval. For an auction $t$ (also denoting its date), the eligible history is
+\begin{equation}\label{eq:gate}
+ \mathcal{H}_t=\{i:\ t_i<t,\ s_i<t,\ a_i=1\}.
+\end{equation}
+Same-day auctions share one history. Disclosures dated today are ineligible. We store each forecast before consulting its disclosure. Reconciliation affects future histories through \eqref{eq:gate}, never current issuance. Figure~\ref{fig:time} shows a saved event with simulated release dates.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{../figures/01-timeline.pdf}
+\caption{Two-year auction on November 21, 2022. The first two dates are the latest eligible releases in each history. Only after the final date can the graded error enter training.}\label{fig:time}
+\end{figure}
+
+\subsection{Model choice and the local freeze}
+Construction and warm-up used 2010--2017. Chronological validation used 2018--2021 with updates after release. Among 289 validation forecasts, 12 outcomes were pending at the January 1, 2022 cutoff and 38 other cases failed the screen. Only the 239 approved outcomes released strictly before that date informed selection. Three December 2018 examples had been inspected for source reconciliation. Removing those dates from validation scoring leaves 238 eligible pairs and a gain of $-0.000416$, compared with $-0.000371$ on 239. Pending outcomes could enter future fits only after becoming eligible. They could not change settings.
+
+A local protocol specified the hypothesis and selection rule before validation. After observing validation, but before test access, an amendment clarified eventual approved outcomes through the pinned vintage, the separate early cutoff, source binding, parent checks and one-use controls. It retained the original validation forecasts, penalty and alert thresholds. This was a local freeze without public preregistration. The historical test was run once and is permanently consumed. Recomputing saved losses does not create new validation evidence.
+
+Cohorts use auction dates even when settlement or disclosure falls in another year. Of the 288 test forecasts, 276 had simulated release before 2026. Of those, 185 passed. The other twelve releases contributed eight approved pairs within the vintage. After the final auction, disclosures affected scoring only. No 2026 auction entered the study.
+
+\section{Methodology and hypothesis}\label{sec:model}
+\subsection{The first-stage proxy}
+Let $W_t$ contain the most recent 36 eligible observations of the same original maturity in auction order. We require a full window. With an intercept, ordinary least squares (OLS) gives
+\begin{equation}\label{eq:ols}
+ (\hat\alpha_t,\hat\beta_t)=\arg\min_{\alpha,\beta}\sum_{i\in W_t}(y_i-\alpha-\beta x_i)^2,
+ \qquad p_t=\hat\alpha_t+\hat\beta_t x_t .
+\end{equation}
+For constant $x$ we use the training mean of $y$. We never clip the primary estimate. The benchmark is the median of the last twelve eligible same-term outcomes.
+
+At disclosure we compute the absolute error and the indicator for a large miss,
+\begin{equation}\label{eq:failure}
+ e_t=|p_t-y_t|,\qquad z_t=\mathbf{1}\{e_t>5\}.
+\end{equation}
+Exactly five percentage points is a non-event. The rule uses stored precision. For a \$40 billion public sale, five points correspond to a \$2 billion difference in estimated allocations. This scale illustration does not specify a cost to investors.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.96\linewidth]{../figures/02-design.pdf}
+\caption{Sequential estimation and grading. The disclosure stage follows persistence of the forecast. Later models can learn from previously issued errors only.}\label{fig:method}
+\end{figure}
+
+\subsection{The warning models}
+An analyst wants the probability of a large miss given the information $\mathcal I_t$ available at the auction result. We issue a warning probability for every test auction. Training uses earlier forecast errors only after disclosure and approval. The primary evaluation likewise covers only auctions that later pass reconciliation. For this population the conditional probability is
+\[
+ \Pr(z_t=1\mid\mathcal I_t,\,a_t=1).
+\]
+The approval indicator $a_t$ from equation~\eqref{eq:gate} is unknown at issuance and never enters the current predictors. Extending the interpretation to all issued warnings requires assumptions about excluded outcomes. Figure~\ref{fig:method} shows how storing each forecast before disclosure prevents later estimates from replacing the original prediction.
+
+Q0 uses maturity indicators, reopening, $x$, $C/P$, $p_t$, unusualness of $x$ in its window, a constant-window flag, recent error magnitude and failure frequency, bid-to-cover and the high-to-median yield spread. Q1 adds only $n$. Both are expanding pooled logistic regressions with identical rows, training-only transformations and a shared penalty. Let $u_t$ contain only the transformed Q0 controls and let $\widetilde n_t$ denote $n_t$ standardized using that fit's training rows. Define the column vectors $v_{0t}=u_t$ and $v_{1t}=(u_t^\top,\widetilde n_t)^\top$. The fitted probabilities satisfy
+\begin{equation}\label{eq:logit}
+ \operatorname{logit}(q_{jt})=b_j+v_{jt}^\top\theta_j,\qquad j\in\{0,1\}.
+\end{equation}
+At each update we estimate both models separately. The comparison concerns predictive performance, without a coefficient test.
+
+We require 60 eligible past errors. If either class has fewer than 20 cases, both models use the pooled frequency. No test forecast required that fallback. Appendix~\ref{app:features} specifies preprocessing and numerical choices.
+
+The pooled reference is the historical failure fraction $\bar z_t$. If maturity $m$ has $K_{mt}$ failures among $L_{mt}$ eligible errors, its shrunk estimate is
+\begin{equation}
+ q^{S}_{mt}=\frac{K_{mt}+20\bar z_t}{L_{mt}+20}.
+\end{equation}
+This benchmark permits differences in failure rates without estimating the full set of covariate effects. Both references use the same information restrictions as the fitted warnings.
+
+\subsection{Statistical inference}
+The primary hypothesis is that adding $n$ reduces expected Brier loss on paired operational forecasts with approved outcomes. Define the signed gain on that set $\mathcal A$ as
+\begin{equation}\label{eq:gain}
+ d_t=(q_{0t}-z_t)^2-(q_{1t}-z_t)^2,\qquad
+ \widehat\Delta=\frac{1}{|\mathcal A|}\sum_{t\in\mathcal A}d_t .
+\end{equation}
+A positive value favors Q1. For a binary event with conditional probability $\pi=\Pr(z_t=1\mid\mathcal I_t,a_t=1)$, expected squared loss is $\pi(1-\pi)+(q-\pi)^2$. The loss rewards probability accuracy, whereas a ranking can remain unchanged under a monotone distortion. The statistic weights each approved auction equally.
+
+We resample paired monthly loss sums and counts using contiguous overlapping blocks \citep{block}. The primary width is three calendar months, with six as a sensitivity. We retain empty months and all maturities in each selected month. For each width we take two-sided 95\% percentile limits from 10,000 draws. Appendix~\ref{app:block} gives the algorithm. The paths remain fixed. The procedure relies on tolerably stable temporal dependence over a short span. It omits some refitting and selection uncertainty.
+
+Only equation~\eqref{eq:gain} on the primary sample with three-month blocks has confirmatory status. A crossing of zero leaves superiority unresolved. No equivalence margin or minimum economically worthwhile gain was specified. All subgroup, point, ranking and policy results are descriptive.
+
+\section{Empirical results}
+\subsection{Which auctions contribute?}
+Table~\ref{tab:coverage} reports both the denominator at issuance and the approved population. The 193 approved outcomes include 63 large errors (32.6\%). The 95 exclusions have 42 provisional misses (44.2\%) if the recorded values are taken at face value. These are separate counts. A difference in total awards cannot tell us whether the foreign allocation is wrong.
+
+\input{tables/coverage}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.94\linewidth]{../figures/04-coverage.pdf}
+\caption{Approved observations by auction month. April, May and August 2023 contribute zero observations but remain in the inference calendar.}\label{fig:coverage}
+\end{figure}
+
+The gain was negative in every year. New issues contributed 148 pairs with gain $-0.001386$ and reopenings 45 with gain $-0.000984$. The signs differ across original terms. Equal weighting of the six term-specific gains gives $-0.000965$. This changes the contribution of sparse terms, particularly two-year notes. Figure~\ref{fig:coverage} also shows how calendar coverage changed. There are 45 occupied months in the four-year period.
+
+\subsection{Incremental information and the simple benchmark}
+Table~\ref{tab:risk} separates rankings from probability accuracy. The two logits have lower realized loss than the pooled baseline. Neither achieves the loss of the shrunk term rate. The pooled comparator alone would give an incomplete view of practical usefulness. The shrunk rate may trade a smaller estimation burden for lower flexibility. Its ranking is consistent with that explanation but does not establish why it won.
+
+\input{tables/risk}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.93\linewidth]{../figures/05-loss.pdf}
+\caption{Mean squared probability losses on 193 pairs. A narrow horizontal scale displays differences between the four fixed forecasts.}\label{fig:loss}
+\end{figure}
+
+The point estimate of Q0 loss less Q1 loss is $-0.001292$. Relative to the fitted control, the extra term moved the observed loss in the unfavorable direction. Table~\ref{tab:interval} and Figure~\ref{fig:interval} show why we stop short of a stronger claim. Under the primary block width the data allow a modest benefit or deterioration. Under the longer blocks the upper limit is slightly negative. Choosing that interval after seeing the outcomes would change the standard of evidence.
+
+\input{tables/interval}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.93\linewidth]{../figures/06-intervals.pdf}
+\caption{Paired gain on approved outcomes. The vertical line marks equal observed loss. Both intervals condition on the same saved paths.}\label{fig:interval}
+\end{figure}
+
+\subsection{Calibration and ranking}
+Both logits' average precision exceeded the observed failure rate of 0.3264. Q0 has an average precision of 0.4306 and Q1 has 0.4263, while the shrunk rate has 0.4043. This ordering differs from Brier loss (Figure~\ref{fig:loss}). An analyst allocating a fixed probability to a large miss needs more than a useful ordering.
+
+The mean Q1 probability of 26.2\% understates the approved failure frequency by roughly 6.4 percentage points. Of 54 predictions below 20\%, fourteen failed. In the next bin, the mean forecast was 27.7\% and the observed rate was 34.4\% across 125 observations. Only twelve forecasts were in the 40--60\% bin. Two were in the 60--80\% bin, both failures. None were higher. A degenerate 100\% resampling interval on two observations gives no useful measure of precision. Figure~\ref{fig:cal} deliberately shows this isolated point.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.90\linewidth]{../figures/07-calibration.pdf}
+\caption{Q1 reliability by fixed probability bin. The diagonal indicates agreement. Vertical bars are three-month block limits for observed frequencies.}\label{fig:cal}
+\end{figure}
+
+\subsection{Deferral and economic interpretation}
+Each warning policy uses its validation 80th percentile as a frozen cutoff and retains ties. On approved forecasts, Q1 identified sixteen large errors with 34 alerts. This amounts to 8.29 correct alerts per 100 approved forecasts and recall of 25.4\%. The analyst would still retain 47 large misses among 159 estimates. The retained set as a whole has MAE of 3.742 points and a mean absolute allocation difference of \$1.708 billion. The dollar conversion uses each auction's public subtotal. It is an allocation discrepancy, with no security price change or trading payoff attached.
+
+\input{tables/policy}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.94\linewidth]{../figures/08-retention.pdf}
+\caption{Ex-post coverage comparison on approved estimates. The dashed line gives the expectation under random deferral. Future ranks are unavailable at the auction.}\label{fig:retention}
+\end{figure}
+
+The operational rules in Table~\ref{tab:policy} retain different numbers. Figure~\ref{fig:retention} instead holds coverage approximately fixed by ranking the entire set retrospectively. At 154 retained estimates, the descriptive MAEs are 3.808 points for Q0, 3.745 for Q1 and 3.884 for shrinkage. These comparisons condition on realized eligibility. They cannot price the cost of silence. A policy that avoids some large errors could still leave a briefing without an estimate when demand is most interesting.
+
+\subsection{Exploratory point estimates}
+Table~\ref{tab:point} concerns $y$ itself. The 12-label median has the lowest observed MAE. OLS has a positive mean signed error of 2.822 points. A difference between mean bias and mean absolute error is expected because some misses are negative. Clipping OLS to the feasible range changes no approved estimate.
+
+\input{tables/point}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.90\linewidth]{../figures/09-reversal.pdf}
+\caption{Exploratory point models on 239 operational validation pairs and 193 historical test pairs. The lines connect the two summaries for each specification.}\label{fig:ridge}
+\end{figure}
+
+Adding $n$ to ridge lowered validation MAE from 3.497 to 3.372 points. On the locked test it raised MAE from 3.528 to 4.140 (Figure~\ref{fig:ridge}). Adding $r$ raised it further.
+
+Validation informed model choice and cannot supply independent confirmation of a selected comparison. The primary comparison still concerns the risk of the event in equation~\eqref{eq:failure}.
+
+\subsection{A large error with a low warning}
+To make a failure reproducible we select the largest approved Q1 loss, breaking ties by ascending event key. The two-year note auctioned on November 21, 2022 had an indirect award of \$23,321,067,500 on public awards of \$42,000,092,800. This gives $x=55.5262\%$. The rolling regression estimated 19.8678\%. The two warning probabilities were 9.63\% and 7.99\%, both below their cutoffs. The latest eligible pooled error was dated November 14 and 553 errors were available.
+
+The issue date was November 30. At simulated release on January 29, 2023, the recorded foreign category of \$5.3009 billion less \$100 million FIMA implied $y=12.3831\%$. The positive miss of 7.4848 points gave Q1 loss 0.8466. Figure~\ref{fig:case} shows the discrepancy. Selection on loss makes this an extreme illustration. Its purpose is to show a missed warning, without estimating how frequently this particular combination occurs.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.88\linewidth]{../figures/12-failure.pdf}
+\caption{Largest approved Q1 loss. The shaded region extends five percentage points on either side of the proxy. The adjusted allocation lies below that band.}\label{fig:case}
+\end{figure}
+
+\FloatBarrier
+\section{Prespecified robustness analyses}
+The early cutoff in Table~\ref{tab:interval} grades only the 185 approved outcomes simulated to arrive before 2026. Its 61 failures yield a similar paired gain. This comparison removes late disclosures from scoring without changing earlier forecasts. The other scenarios alter parts of the information set or measurement rule. Each had a separate sequential history in the original evaluation.
+
+\input{tables/paths}
+
+The 45- and 90-day alternatives change many training windows (Table~\ref{tab:paths}). The shorter 15-day path is motivated by the schedule, and the issue-day path is deliberately optimistic. Counts of changed memberships happen to coincide for the two shorter cases. They do not establish actual reporting times. The competitive-denominator path uses $C$ in place of $P$ for both shares. It changes values even when window membership stays fixed. A marketed-term alternative changes the grouping of the atypical reopenings.
+
+Removing the gross limit changes both training and eligibility. On the broader 288 observations that alternative records 91 failures. On the original 193 its gain is $-0.001038$ with 60 failures. A distinct descriptive calculation holds the primary forecasts fixed and adds provisional scores. It yields 105 misses among 288 and gain $-0.002195$. The difference between these counts reflects how the rolling proxy itself changes with training eligibility. Neither calculation certifies the excluded disclosures.
+
+All eight complete paths give negative gains with three-month intervals containing zero. Their extensive overlap precludes counting them as independent replications. Alternative boundaries of three and 7.5 points describe miss sizes in Table~\ref{tab:point}. They do not redefine the primary event.
+
+\section{Post-test diagnostics of selection}\label{sec:selection}
+After the historical test, a descriptive check on December 23, 2026 cross-tabulated stored Q1 alerts against approval. The additional examination of two-year composition and the direction of gross gaps also followed the test. No observation, prediction, cutoff or inferential comparison changed.
+
+\input{tables/selection}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.91\linewidth]{../figures/11-selection.pdf}
+\caption{Post-test diagnostic of evaluation coverage. Each denominator is the number of issued decisions in its group, including excluded outcomes.}\label{fig:alert}
+\end{figure}
+
+Table~\ref{tab:selection} and Figure~\ref{fig:alert} reveal a problem for interpretation at issuance. The gross screen excluded 48.5\% of alerts versus 28.4\% of non-alerts. Among the 34 evaluated alerts, sixteen identified large misses. The resulting 47.1\% precision is conditional. The 27 provisional misses among excluded alerts do not enter the numerator or denominator. We cannot infer precision for all 66 alerts. The difference in exclusion rates raises a concern about generalization, but it does not measure selection bias conditional on the full set of predictors.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.91\linewidth]{../figures/10-maturity.pdf}
+\caption{Descriptive reconciliation exclusions by original term. Fractions give the number excluded over all forecasts issued for each term.}\label{fig:term}
+\end{figure}
+
+Only sixteen of 48 two-year auctions passed (Figure~\ref{fig:term}). The annual approved counts were five, two, two and seven. In 81 of the 95 exclusions the workbook gross was below the result gross. The largest signed gap by magnitude was $-\$149{,}593{,}400$ for the two-year auction of July 24, 2023, issued July 31. We cannot attribute that difference to a particular investor category. The diagnostic identifies variation in the ability to grade a warning. It leaves the mechanism of missingness unresolved.
+
+\section{Limitations and conclusion}
+Four limitations constrain interpretation. First, the target is a reported investor category adjusted for FIMA, with no allocation of individual orders to bidding routes. Second, the dataset approximates information availability. A delay imposed on revised values cannot reconstruct first-publication values. Third, a later gross screen removes one third of issued forecasts and nearly half of alerts. Neither the direction of a total discrepancy nor a broader sensitivity recovers the true conditional distribution among those excluded. Fourth, estimation occurs across changing regimes with few independent stretches of calendar time. Calendar blocks preserve some dependence while leaving model-choice uncertainty outside the interval.
+
+On the approved historical auctions the added nondealer share did not demonstrate better failure probabilities. A shrunk term frequency achieved the lowest observed loss and the median had lower point error than the monitored proxy. A reader choosing an estimator should take both benchmarks seriously. A reader monitoring the indirect proxy should also ask which alerts can be assessed. A conclusion about equivalence, the absence of nonlinear information or profitability would go beyond this comparison.
+
+Future confirmation requires independently reserved observations. Capturing both releases as they first appear, recording subsequent revisions and reconciling discrepancies against independent records would help separate proxy failure from reporting differences. The historical period cannot serve again as fresh evidence.
+
+\FloatBarrier
+\section*{Data availability}
+No public download is available. The restricted file \texttt{results/frozen.json} contains derived shares, forecasts, reconciliation flags and outcomes for the 288 test auctions. Auction date, original term and issue date identify events within this file. Security identifiers and raw sources are omitted. Dates can still identify auctions. The companion preserves original tie order in \texttt{results/event\_order.csv}. The private research archive remains unavailable. The source links and digests in \texttt{DATA\_AVAILABILITY.md} describe the captured files. Current downloads may differ.
+
+\section*{Code availability}
+Within the restricted AuctionLens v1.0.0 companion, \texttt{src/auctionlens/verify.py} recomputes losses and intervals from saved predictions. The table and figure scripts in \texttt{scripts/} rebuild exhibits from these records and stored summaries. The offline explorer opens at \texttt{demo/index.html}. The companion cannot refit models or repeat the historical evaluation. Public distribution and licensing remain undecided.
+
+\section*{Author affiliation}
+Satyam is an undergraduate student at IIIT Delhi. The work was conducted independently. IIIT Delhi did not contribute to it. No institutional endorsement is implied.
+
+\section*{AI assistance}
+OpenAI Codex assisted with source discovery, software development, analysis, arithmetic checks, manuscript drafting, editing, graphics and demonstration design. The internal assessment also involved AI assistance. It does not constitute academic peer review. This draft awaits Satyam's final review and acceptance of responsibility before circulation.
+
+\begingroup
+\small
+\bibliographystyle{plainnat}
+\bibliography{references}
+\endgroup
+\input{appendix}
+\end{document}

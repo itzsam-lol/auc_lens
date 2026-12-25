@@ -1,0 +1,13 @@
+figure,caption,frozen.json source or protocol
+01-timeline,Information available for the largest approved Q1 loss. History dates are the latest simulated releases used by the respective models.,rows • worst approved Q1
+02-design,Two clocks govern issuance and grading. A graded error can enter subsequent histories only after its release day.,design • release and threshold rules
+03-sample,"Auction counts. The lower row shows the earlier history, excluded cases and failures within the approved test sample.","records, funnel.total, rows"
+04-coverage,Reconciled auctions by calendar month. The three zero cells remain in the paired resampling calendar.,funnel.month
+05-loss,Probability loss on the same approved auctions. The dot scale expands the range to show small differences.,"rows, headline, risks"
+06-intervals,Paired 95% percentile intervals conditional on saved forecasts. Three-month blocks were primary and six months a sensitivity.,"rows, headline"
+07-calibration,Occupied Q1 bins with three-month block limits and the identity line. The highest bin has two observations and no useful interval.,calibration • Q1
+08-retention,Retained error at matched ex-post ranks. The horizontal reference is random deferral in expectation. Ranks require future scores.,deferral • ex post
+09-reversal,Exploratory ridge comparison. The validation ordering reverses on the historical test. Samples differ across periods.,"vpoint, point"
+10-maturity,Reconciliation losses by original term. Counts above the bars give exclusions over issued forecasts.,funnel.term
+11-selection,Post-test diagnostic. Alert precision covers approved outcomes only. Excluded outcomes remain provisional.,rows • post-test Q1 selection
+12-failure,Largest approved Q1 loss. Shading spans five points on either side of the proxy. The outcome falls outside that band.,rows • worst approved Q1

@@ -1,0 +1,37 @@
+\appendix
+\section{Estimation details}\label{app:features}
+\subsection{Predictors and transformation}
+Let $\bar x_W$ and $\sigma_W$ be the training mean and population standard deviation of the 36 indirect shares. Unusualness is $|x_t-\bar x_W|/\sigma_W$ when the deviation is positive, otherwise zero with a separate indicator. Recent absolute error and recent failure frequency average the latest twelve eligible same-term errors, using all available if fewer exist. The historical set includes proxy errors saved before the warning model reached its own training minimum.
+
+The contemporaneous bid-to-cover ratio is taken from the published result. When both yields are in percentage units, the yield dispersion in basis points is
+\begin{equation}
+ \mathrm{spread}_{\mathrm{bp}}=100\times(\mathrm{high\ yield}-\mathrm{median\ yield}).
+\end{equation}
+Neither a yield measured at the close nor a later investor-class observation enters that result's predictor vector. Missing controls use past medians, or zero if the field has no past observation, with missingness indicators. Within each fit, continuous columns are centered at training means and divided by training population standard deviations. A standard deviation at most $10^{-12}$ uses a unit divisor. Term, reopening, missingness and constant-window indicators remain unscaled.
+
+\subsection{Regularization and validation}
+For model $j$ in equation~\eqref{eq:logit}, transform every training row $i$ using the same fit's scaling parameters. Write $\eta_{ji}=b_j+v_{ji}^{\top}\theta_j$. Minimize over $b_j$ and $\theta_j$ the objective
+\begin{equation}\label{eq:penalty}
+ \sum_i \big[\log(1+\exp(\eta_{ji}))-z_i\eta_{ji}\big]+\frac{\|\theta_j\|_2^2}{2\kappa}.
+\end{equation}
+Equation~\eqref{eq:penalty} penalizes every slope, including the single extra slope on $\widetilde n_i$ in Q1. The intercept is unpenalized. Newton iterations fit the original models. Using $\kappa$ for the inverse penalty avoids confusing it with competitive awards $C$. The selection rule takes the lowest validation Q0 Brier score and favors the smaller inverse penalty in a tie. Both models use $\kappa=0.1$ on every subsequent path.
+
+\input{tables/validation}
+
+We selected the shared penalty using Q0 validation loss. The comparison therefore measures the contribution of the extra term at that setting and does not compare separately optimized models.
+
+The validation comparison in Table~\ref{tab:validation} pools operational observations. The fixed Q0, Q1 and shrunk cutoffs are 0.344389153065, 0.331720757327 and 0.382781035422 respectively. Linear interpolation of each validation 80th percentile defines these cutoffs. Only a strictly larger score triggers deferral. The descriptive ex-post curve retains rounded target counts after sorting risk with ascending event key for ties. Average precision accumulates precision weighted by successive recall increments with tied scores grouped. Brier skill is one minus mean loss divided by mean pooled-reference loss.
+
+\subsection{Point estimates and units}
+The exploratory ridge minimizes a sum of squared errors plus ten times the squared slope norm with free intercept. Its response is $y$ on released historical error records. Restricted inputs are maturity, reopening, $C/P$, log public dollars, bid-to-cover, yield spread and the trailing median. The nested specifications add $n$, then $r$. If $A+I=0$, $r$ uses the past-only missing-value rule. The restricted design omits $x$, individual bid shares and the OLS prediction. Signed bias averages estimate less outcome. Mean absolute allocation error averages the absolute percentage-point error multiplied by $P/100$ at each sale.
+
+Threshold calculations use twelve-decimal stored precision. A grid stress propagates \$50 through the absolute OLS prediction weights and current outcome conversion. It found no ambiguous five-point classification among approved rows. The closest absolute distance to five was 0.03794 points. Grid precision does not address revisions or systematic measurement error.
+
+\section{Calendar inference and evidence boundary}\label{app:block}
+For each calendar month $m$ from January 2022 through December 2025, store paired sum $U_m$ and count $V_m$. An empty month contributes $(0,0)$. For width $b$ form all $49-b$ overlapping noncircular blocks. Draw $48/b$ starts independently with replacement, retaining the paired month totals. The replicate statistic for sampled month indices $M^*$, including repetitions, is
+\begin{equation}
+ \widehat\Delta^*=\frac{\sum_{m\in M^*}U_m}{\sum_{m\in M^*}V_m}.
+\end{equation}
+Truncate to 48 months and redraw any zero-denominator sample. Both widths divide 48 exactly. Reset the NumPy default random generator to seed 41207 for each width. Use linear interpolation for the 2.5th and 97.5th percentiles of 10,000 valid replicates. Monthly counts matter because averaging monthly means would change the estimand. The calendar spans only sixteen disjoint lengths of three months and eight of six. Dependence across those lengths can persist.
+
+The private evidence record binds input and output streams to the completed local run. It cannot establish who controlled the machine, exclude activity elsewhere or verify the first values historically available to participants. Reproduction checks compare saved inputs, predictions and scores. The reporting edition recomputes losses and intervals from saved predictions without refitting the models. The post-test counts in Section~\ref{sec:selection} use the original decisions without altering the pair set.

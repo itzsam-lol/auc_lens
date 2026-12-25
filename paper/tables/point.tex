@@ -1,0 +1,16 @@
+\begin{table}[!htbp]
+\centering\small
+\caption{Exploratory estimates. MAE and signed bias are in percentage points. Dollars are mean absolute differences in billions. The last columns count absolute misses above each threshold.}\label{tab:point}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Estimate & MAE & Bias & USD bn & $>3$ & $>5$ & $>7.5$ \\
+\midrule
+Trailing median & $3.474$ & $0.576$ & $1.552$ & 86 & 47 & 22 \\
+Rolling OLS & $4.223$ & $2.822$ & $1.932$ & 114 & 63 & 26 \\
+Ridge controls & $3.528$ & $1.485$ & $1.623$ & 101 & 52 & 11 \\
+Ridge plus $n$ & $4.140$ & $2.873$ & $1.898$ & 116 & 65 & 26 \\
+Ridge plus $n,r$ & $4.212$ & $2.979$ & $1.929$ & 118 & 68 & 26 \\
+Clipped OLS & $4.223$ & $2.822$ & $1.932$ & 114 & 63 & 26 \\
+\bottomrule
+\end{tabular}
+\end{table}
